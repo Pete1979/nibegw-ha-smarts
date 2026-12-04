@@ -2,8 +2,21 @@
 # Auto-luxury on a big draw + hot-water priority, both driving the pump's
 # Temporary Lux register (select.temporary_lux_48132). Logic in
 # pyscript/nibe_hotwater.py; writes need nibe_write_enable AND nibe_hw_write_enable.
+#
+# HW price planner (pyscript/nibe_hw_plan.py): holds the comfort mode at ECONOMY
+# through price peaks, NORMAL elsewhere. Feeds sensor.nibe_hw_mode_target (see
+# nibe_write.yaml) while nibe_hw_plan_enable is on. Prices come from
+# sensor.nibe_spot_price (nibe_site.yaml); spreads are in 1/100 currency (öre/cents).
 
 input_boolean:
+  nibe_hw_plan_enable:
+    name: Nibe HW price planner
+    icon: mdi:water-boiler-auto
+    initial: false
+  nibe_hw_plan_lux_enable:
+    name: HW plan - Luxury in the charge hour before a hold
+    icon: mdi:water-plus
+    initial: false
   nibe_hw_autolux_enable:
     name: Nibe auto hot-water luxury
     icon: mdi:water-boiler
@@ -49,3 +62,57 @@ input_number:
     unit_of_measurement: "°C"
     mode: box
     icon: mdi:thermometer-chevron-up
+  nibe_hw_plan_min_spread:
+    name: HW plan - min price spread to hold
+    min: 10
+    max: 500
+    step: 10
+    initial: 60
+    unit_of_measurement: "öre"
+    mode: box
+    icon: mdi:cash-minus
+  nibe_hw_plan_window:
+    name: HW plan - shift window (± hours)
+    min: 2
+    max: 12
+    step: 1
+    initial: 6
+    unit_of_measurement: "h"
+    mode: box
+    icon: mdi:arrow-left-right
+  nibe_hw_plan_max_hold:
+    name: HW plan - max hold length
+    min: 2
+    max: 12
+    step: 1
+    initial: 6
+    unit_of_measurement: "h"
+    mode: box
+    icon: mdi:timer-sand
+  nibe_hw_plan_min_hold:
+    name: HW plan - min hold length
+    min: 1
+    max: 6
+    step: 1
+    initial: 2
+    unit_of_measurement: "h"
+    mode: box
+    icon: mdi:timer-sand-empty
+  nibe_hw_plan_floor:
+    name: HW plan - release hold below (BT7)
+    min: 35
+    max: 50
+    step: 1
+    initial: 42
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:thermometer-alert
+  nibe_hw_plan_legionella_temp:
+    name: HW plan - periodic/legionella run above (BT7)
+    min: 50
+    max: 70
+    step: 1
+    initial: 54
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:bacteria-outline

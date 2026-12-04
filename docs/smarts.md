@@ -77,6 +77,31 @@ heater. Restores the normal max (120 Hz) when the price drops.
 - **Priority:** BT7 below a start temperature → *one-time increase* until it's back above
   the stop temperature.
 
+## HW price planner — `nibe_hotwater.yaml` + `pyscript/nibe_hw_plan.py` (off by default)
+
+Labels every hour of Nordpool today + tomorrow (logic in
+`pyscript/modules/nibe_hw_plan_core.py`, tests in `tools/test_nibe_hw_plan_core.py`):
+
+| Label | Comfort mode | When |
+|---|---|---|
+| `HOLD` | Economy | price ≥ `min_spread` (60 öre/cents) above the cheapest hour within ± `window` (6 h) **and** above that window's mean; holds longer than `max_hold` (6 h) are split at their cheapest hour, holds shorter than `min_hold` (2 h) are dropped |
+| `CHARGE` | Normal (Luxury if `nibe_hw_plan_lux_enable`) | the hour before each hold |
+| `NEUTRAL` | Normal | everything else |
+
+Economy is a *soft* hold: the pump still heats when the tank reaches the Economy start
+temperature, so you never run out of hot water. Guards (attribute `guard` on
+`sensor.nibe_hw_plan_mode`): BT7 at/below the floor (42 °C) → Normal; a periodic/legionella
+run (BT7 ≥ 54 °C) → don't interfere; **never lower the mode while the pump is charging hot
+water** (`prio_43086` = HOT WATER), because the pump would see the lower stop temperature
+as reached and stop the compressor early; no current prices → Normal. While
+`nibe_hw_plan_enable` is on, the planner replaces the per-level price HW table in
+`sensor.nibe_hw_mode_target` (still combined with solar). Writes need `nibe_write_enable` +
+`nibe_hw_write_enable` and respect the 60-minute HW-mode dwell.
+
+On the author's F730 (≈5 kWh of hot water a day), a 28-day backtest saved about 9 % of
+the hot-water cost (an upper bound). A 180 l tank only buffers a few degrees, so the gain
+comes from skipping the top of each peak, not from moving whole days.
+
 ## Solar surplus — `nibe_solar.yaml` + `pyscript/nibe_solar.py` (off by default)
 
 Uses net grid power (negative = exporting). When you're exporting, it stores the surplus
@@ -116,7 +141,18 @@ Fixes in this repo:
   unless you opt in. With it off, the pump did 13–18 hot-water charges a day of 9–64
   minutes each, none shorter than 7 minutes.
 - Solar stops asking for Luxury once BT7 ≥ 50 °C.
-- At least 20 minutes between HW-mode changes.
+- At least 60 minutes between HW-mode changes (was 20).
+
+**Check that your hot-water stop temperatures are reachable.** On the F730 every hot-water
+charge ended with info alarm **163 (condenser in high)**: the condenser return reached
+~55 °C while BT6 (the charge sensor) was only ~47.5 °C, so the Normal stop temperature of
+51 °C was never reached. The pump then cycled between BT6 46.9 °C (Normal start 47) and
+~47.5 °C, with a ~10-minute compressor run every 30–60 minutes all day. That is the real
+root cause of the short runs above. Enable `number.start_temperature_hw_*_4704x` /
+`number.stop_temperature_hw_*_4704x` and compare the stop temps with what BT6 actually
+reaches when alarm 163 (`sensor.alarm_45001`) fires. The fix here was Normal start/stop
+**47/51 → 44/48 °C**: a reachable stop, a wider band, fewer and longer charges, and the
+same effective top temperature.
 
 **Watch first, then write.** Leave `nibe_write_enable` off for a day and compare the
 published offsets with what you'd expect. The Grafana dashboard's "how the heat-curve

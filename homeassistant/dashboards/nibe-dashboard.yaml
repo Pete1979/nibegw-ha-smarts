@@ -237,6 +237,37 @@ views:
   - type: vertical-stack
     cards:
     - type: markdown
+      title: Hot water – price plan
+      content: |
+        {%- set s = state_attr('sensor.nibe_hw_plan_mode', 'schedule') or [] -%}
+        {%- set names = {'HOLD': '🟠 Economy (hold)', 'CHARGE': '🟢 Charge before peak', 'NEUTRAL': '⚪ Normal'} -%}
+        {%- set modes = ['Economy', 'Normal', 'Luxury'] -%}
+        {%- set guard = state_attr('sensor.nibe_hw_plan_mode', 'guard') -%}
+        Now: **{{ modes[states('sensor.nibe_hw_plan_mode') | int(1)] }}** ({{ state_attr('sensor.nibe_hw_plan_mode', 'label') }}{{ (', guard: ' ~ guard) if guard else '' }}) · pump: {{ states('select.hot_water_comfort_mode_47041') }} · BT7 {{ states('sensor.bt7_hw_top_40013') }} °C / BT6 {{ states('sensor.bt6_hw_load_40014') }} °C
+
+        {% set ns = namespace(prev=None) -%}
+        {%- for r in s -%}
+        {%- if r[1] != ns.prev %}
+        - **{{ r[0] }}** {{ names.get(r[1], r[1]) }} ({{ r[2] }})
+        {%- set ns.prev = r[1] -%}
+        {%- endif -%}
+        {%- endfor %}
+    - type: entities
+      entities:
+      - entity: input_boolean.nibe_hw_plan_enable
+        name: Price planner
+      - entity: input_number.nibe_hw_plan_min_spread
+      - entity: input_number.nibe_hw_plan_window
+      - entity: input_number.nibe_hw_plan_max_hold
+      - entity: input_number.nibe_hw_plan_floor
+      - type: divider
+      - entity: number.start_temperature_hw_normal_47044
+        name: Pump Normal start
+      - entity: number.stop_temperature_hw_normal_47048
+        name: Pump Normal stop
+  - type: vertical-stack
+    cards:
+    - type: markdown
       content: '## Ventilation (Fan)
 
         Regulates exhaust fan speed to a target airflow, with low / degree-minute boost / CO2 boost modes.

@@ -31,6 +31,7 @@ flowchart LR
 | **Fan regulation** | Steers fan % so the measured airflow (BS1) hits a target; low / degree-minute / CO₂ boost modes | on |
 | **Frequency regulation** | At high price, caps the compressor's max frequency on an outdoor-temp curve; can block the immersion heater | off |
 | **Hot water** | Auto-luxury on a big draw, hot-water priority | off |
+| **HW price planner** | Holds the hot-water comfort mode at Economy through price peaks, Normal elsewhere, so top-ups move to the cheaper hours around each peak | off |
 | **Solar surplus** | Stores exported PV as heat (hot water to Luxury + a capped space-heat boost), gated by forecast and price, legionella-safe | off |
 | **Dashboards** | Lovelace dashboard (Home + Advanced) and a Grafana dashboard | — |
 
@@ -73,8 +74,9 @@ do, but nothing is sent to the pump. Hot water has a second switch
      packages: !include_dir_named packages
    ```
    Copy `homeassistant/packages/*.yaml` → `/config/packages/` and
-   `homeassistant/pyscript/*.py` → `/config/pyscript/` (pyscript's default settings
-   are enough).
+   `homeassistant/pyscript/*.py` → `/config/pyscript/` and
+   `homeassistant/pyscript/modules/*.py` → `/config/pyscript/modules/` (pyscript's
+   default settings are enough).
 5. **Edit `nibe_site.yaml`** — point the room temperature, Nordpool, grid power,
    solar forecast and CO₂ aliases at your own sensors. This is the only file you
    have to change.
@@ -95,10 +97,11 @@ esphome/                  ESPHome config for the T-CAN485 gateway (+ secrets exa
 homeassistant/
   packages/nibe_site.yaml   ← your sensor mapping (edit this)
   packages/nibe_*.yaml      helpers, template sensors, write automations
-  pyscript/nibe_*.py        price / fan / frequency / hot water / solar logic
+  pyscript/nibe_*.py        price / fan / frequency / hot water / HW planner / solar logic
+  pyscript/modules/         pure, unit-tested planner logic (imported by pyscript)
   dashboards/               Lovelace dashboard
 grafana/                  Grafana dashboard (Prometheus datasource)
-tools/                    stand-alone price classifier CLI + tests
+tools/                    stand-alone price classifier CLI + tests (pytest tools/)
 docs/                     hardware, entities, how the smarts work, NibePi migration
 ```
 
