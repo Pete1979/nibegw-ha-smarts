@@ -154,6 +154,13 @@ reaches when alarm 163 (`sensor.alarm_45001`) fires. The fix here was Normal sta
 **47/51 → 44/48 °C**: a reachable stop, a wider band, fewer and longer charges, and the
 same effective top temperature.
 
+**Legionella: the compressor alone can't keep the tank at 60 °C.** The F730 reaches ~48 °C
+on the compressor, so everyday hot water is below the 50–60 °C the health authorities recommend,
+whatever comfort mode the smarts pick. The weekly periodic increase is what kills legionella.
+Check that it actually reaches 60 °C (BT7 history; the default here was 14 days / 55 °C and
+peaked at ~57 °C). The author now runs it every 7 days to 60 °C (`number.periodic_hw_interval_47051`,
+`number.stop_temperature_periodic_hw_47046`, `switch.periodic_hw_47050`).
+
 **Watch first, then write.** Leave `nibe_write_enable` off for a day and compare the
 published offsets with what you'd expect. The Grafana dashboard's "how the heat-curve
 offset is built" panel is made for that.
