@@ -175,7 +175,7 @@ def _reserve(active, remaining):
     # HW target jumps to Luxury.
     reserve = False
     bt7 = _num(BT7, 50.0)
-    legionella_temp = _num("input_number.nibe_solar_legionella_temp", 60.0)
+    legionella_temp = _num("input_number.nibe_solar_legionella_temp", 54.0)
     floor = _num("input_number.nibe_solar_reserve_floor", 40.0)
     legionella = bt7 >= legionella_temp   # periodic increase / boost in progress
     too_cold = bt7 <= floor               # protect household hot water

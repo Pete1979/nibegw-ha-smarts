@@ -136,7 +136,7 @@ input_number:
     min: 50
     max: 70
     step: 1
-    initial: 60
+    initial: 54  # just below the pump's periodic HW stop temp (47046, F730 default 55)
     unit_of_measurement: "°C"
     mode: box
     icon: mdi:bacteria

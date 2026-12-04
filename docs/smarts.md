@@ -124,7 +124,7 @@ Guards, in order:
   **Economy** hot water so the tank still has room when the surplus arrives instead of being
   filled with grid power.
 - **Legionella-safe:** comfort mode doesn't gate the pump's periodic increase, and the
-  reserve stands down during a detected legionella run (BT7 ≥ 60 °C) or when the tank is
+  reserve stands down during a detected legionella run (BT7 ≥ 54 °C, just below the pump's periodic HW stop temp of 55 °C — match it to your `number.stop_temperature_periodic_hw_47046`) or when the tank is
   cold (BT7 ≤ 40 °C).
 
 The payoff is mostly spring/autumn (surplus *and* heat demand); in summer only hot water
