@@ -67,6 +67,8 @@ needs editing:
 | `sensor.nibe_price_heat_offset` / `_hw_mode` | what price control asks for |
 | `sensor.nibe_solar_surplus` / `_active` / `_heat_offset` / `_hw_mode` / `_hw_reserve` | solar state |
 | `sensor.nibe_total_heat_offset` | **final** offset → register 47011 |
+| `sensor.nibe_heat_plan_shift` / `_offset` | heating planner: target shift / curve offset + attrs `label`, `guard`, `schedule` |
+| `sensor.nibe_heat_target` | setpoint + plan shift (used by indoor offset, overshoot stop, DM reset) |
 | `sensor.nibe_hw_plan_mode` | HW planner mode (0/1/2) + attrs `label`, `guard`, `schedule` (next 24 h) |
 | `sensor.nibe_hw_mode_target` | **final** HW mode (0/1/2) → register 47041 |
 | `sensor.nibe_heat_block_reason` | `outdoor block` / `indoor overshoot` / `none` |

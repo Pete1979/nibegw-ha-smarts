@@ -69,6 +69,17 @@ input_number:
 
 template:
   - sensor:
+      # Target = setpoint + the heat planner's pre-heat shift (nibe_heatplan.yaml).
+      - name: Nibe heat target
+        unique_id: nibe_heat_target
+        unit_of_measurement: "°C"
+        icon: mdi:home-thermometer-outline
+        state: >
+          {% set sp = states('input_number.nibe_setpoint') | float(21) %}
+          {% set shift = states('sensor.nibe_heat_plan_shift') | float(0)
+             if is_state('input_boolean.nibe_heat_plan_enable', 'on') else 0 %}
+          {{ (sp + shift) | round(2) }}
+
       - name: Nibe indoor offset
         unique_id: nibe_indoor_offset
         unit_of_measurement: "°C"
@@ -77,7 +88,7 @@ template:
         availability: "{{ has_value('sensor.nibe_room_temp') }}"
         state: >
           {% if is_state('input_boolean.nibe_indoor_enable', 'on') %}
-            {% set sp  = states('input_number.nibe_setpoint') | float(21) %}
+            {% set sp  = states('sensor.nibe_heat_target') | float(21) %}
             {% set act = states('sensor.nibe_room_temp') | float(sp) %}
             {% set f   = states('input_number.nibe_room_factor') | float(0) %}
             {% set off = (sp - act) * f %}
@@ -92,7 +103,7 @@ template:
         icon: mdi:percent-outline
         availability: "{{ has_value('sensor.nibe_room_temp') }}"
         state: >
-          {% set sp  = states('input_number.nibe_setpoint') | float(21) %}
+          {% set sp  = states('sensor.nibe_heat_target') | float(21) %}
           {% set act = states('sensor.nibe_room_temp') | float(sp) %}
           {% if sp > 0 %}{{ ((act - sp) / sp * 100) | round(0) }}{% else %}0{% endif %}
 
@@ -103,10 +114,12 @@ template:
         icon: mdi:sigma
         state: >
           {% set indoor = states('sensor.nibe_indoor_offset') | float(0) %}
-          {% set price  = states('sensor.nibe_price_heat_offset') | float(0) %}
+          {% set price  = states('sensor.nibe_heat_plan_offset') | float(0)
+             if is_state('input_boolean.nibe_heat_plan_enable', 'on')
+             else states('sensor.nibe_price_heat_offset') | float(0) %}
           {% set solar  = states('sensor.nibe_solar_heat_offset') | float(0) %}
           {% set base = [[indoor + price + solar, 10] | min, -10] | max %}
-          {% set sp   = states('input_number.nibe_setpoint') | float(21) %}
+          {% set sp   = states('sensor.nibe_heat_target') | float(21) %}
           {% set room = states('sensor.nibe_room_temp') | float(sp) %}
           {% set out  = states('sensor.bt1_outdoor_temperature_40004') | float(-99) %}
           {% set block = is_state('input_boolean.nibe_indoor_block_enable','on') and out >= (states('input_number.nibe_indoor_block_outdoor')|float(15)) %}
@@ -118,7 +131,7 @@ template:
         icon: mdi:information-outline
         availability: "{{ has_value('sensor.nibe_room_temp') }}"
         state: >
-          {% set sp   = states('input_number.nibe_setpoint') | float(21) %}
+          {% set sp   = states('sensor.nibe_heat_target') | float(21) %}
           {% set room = states('sensor.nibe_room_temp') | float(sp) %}
           {% set out  = states('sensor.bt1_outdoor_temperature_40004') | float(-99) %}
           {% if is_state('input_boolean.nibe_indoor_block_enable','on') and out >= (states('input_number.nibe_indoor_block_outdoor')|float(15)) %}outdoor block
@@ -143,7 +156,7 @@ automation:
         state: "on"
       - condition: template
         value_template: >
-          {% set sp = states('input_number.nibe_setpoint')|float(21) %}
+          {% set sp = states('sensor.nibe_heat_target')|float(21) %}
           {% set room = states('sensor.nibe_room_temp')|float(sp) %}
           {{ room >= sp + (states('input_number.nibe_indoor_dmreset_diff')|float(1))
              and (states('number.degree_minutes_16_bit_43005')|float(0)) < 0 }}

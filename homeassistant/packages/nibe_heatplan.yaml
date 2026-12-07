@@ -1,0 +1,98 @@
+# Nibe space-heating price planner - settings (logic: pyscript/nibe_heat_plan.py +
+# pyscript/modules/nibe_heat_plan_core.py).
+#
+# PREHEAT (cheap hours right before a price peak): indoor target + preheat_shift and
+#   curve offset + preheat_offset -> heat is stored in the house.
+# HOLD (the peak): curve offset hold_offset; never while the room is at/below
+#   nibe_setpoint - hold_floor (then the indoor compensation heats as usual).
+# While nibe_heat_plan_enable is on, the planner replaces the per-level price heat
+# offset (input_number.nibe_price_heat_*) in sensor.nibe_total_heat_offset.
+
+input_boolean:
+  nibe_heat_plan_enable:
+    name: Nibe heating price planner
+    icon: mdi:home-lightning-bolt-outline
+    initial: false
+
+input_number:
+  nibe_heat_plan_min_spread:
+    name: Heat plan - min price spread
+    min: 10
+    max: 500
+    step: 10
+    initial: 60
+    unit_of_measurement: "öre"  # 1/100 of your currency
+    mode: box
+    icon: mdi:cash-minus
+  nibe_heat_plan_window:
+    name: Heat plan - peak window (± hours)
+    min: 2
+    max: 12
+    step: 1
+    initial: 6
+    unit_of_measurement: "h"
+    mode: box
+    icon: mdi:arrow-left-right
+  nibe_heat_plan_max_hold:
+    name: Heat plan - max hold length
+    min: 2
+    max: 12
+    step: 1
+    initial: 6
+    unit_of_measurement: "h"
+    mode: box
+    icon: mdi:timer-sand
+  nibe_heat_plan_min_hold:
+    name: Heat plan - min hold length
+    min: 1
+    max: 6
+    step: 1
+    initial: 2
+    unit_of_measurement: "h"
+    mode: box
+    icon: mdi:timer-sand-empty
+  nibe_heat_plan_preheat_hours:
+    name: Heat plan - max pre-heat hours before a peak
+    min: 0
+    max: 6
+    step: 1
+    initial: 3
+    unit_of_measurement: "h"
+    mode: box
+    icon: mdi:clock-start
+  nibe_heat_plan_preheat_shift:
+    name: Heat plan - raise target while pre-heating
+    min: 0
+    max: 2
+    step: 0.1
+    initial: 0.6
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:thermometer-plus
+  nibe_heat_plan_preheat_offset:
+    name: Heat plan - curve offset while pre-heating
+    min: 0
+    max: 6
+    step: 1
+    initial: 2
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:radiator
+  nibe_heat_plan_hold_offset:
+    name: Heat plan - curve offset during a peak
+    min: -10
+    max: 0
+    step: 1
+    initial: -3
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:radiator-disabled
+  nibe_heat_plan_hold_floor:
+    name: Heat plan - no peak cut below target by
+    min: 0
+    max: 2
+    step: 0.1
+    initial: 0.3
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:thermometer-alert

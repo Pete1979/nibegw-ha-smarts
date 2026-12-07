@@ -77,6 +77,34 @@ heater. Restores the normal max (120 Hz) when the price drops.
 - **Priority:** BT7 below a start temperature → *one-time increase* until it's back above
   the stop temperature.
 
+## Heating price planner — `nibe_heatplan.yaml` + `pyscript/nibe_heat_plan.py` (off by default)
+
+Why: on the author's F730 the per-level price control cut heat in expensive hours but
+**never pre-heated**. With the room a little above setpoint, the indoor term (factor 2.6)
+gave about −2 °C, which cancelled the +2 price boost in cheap hours. The overshoot stop
+then fired in cheap night hours. The relative classifier also called an 8 SEK hour "CHEAP"
+on a 4→10 SEK day.
+
+The planner (logic in `pyscript/modules/nibe_heat_plan_core.py`, tests in
+`tools/test_nibe_heat_plan_core.py`) finds price peaks like the HW planner, then:
+
+| Label | Effect | When |
+|---|---|---|
+| `HOLD` | curve offset −3 | the peak (≥ 60 öre/cents above the cheapest hour within ± 6 h, above the window mean, 2–6 h) |
+| `PREHEAT` | indoor target +0.6 °C and curve +2 | up to 3 h **directly before** a hold, each ≥ 60 öre/cents cheaper than the hold's mean |
+| `NEUTRAL` | — | otherwise |
+
+`sensor.nibe_heat_target` (setpoint + shift) feeds the indoor offset, the overshoot stop
+and the degree-minute reset, so they no longer undo the pre-heat. A hold is dropped while
+the room is ≤ setpoint − 0.3 °C. While enabled, it replaces the per-level price heat
+offset (the price level is still published for the solar price gate). A typical house
+cools ~0.15 °C/h with the heat off at +5 °C outside, so 0.6 °C of pre-heat bridges a
+3–5 h peak.
+
+**Use the median room temperature.** A fireplace room at 30 °C pushed a mean of five
+sensors to 24.7 °C, and the overshoot stop cut the heat to the whole house for 9 hours.
+A warm upstairs also lifts a mean permanently. See `nibe_site.yaml`.
+
 ## HW price planner — `nibe_hotwater.yaml` + `pyscript/nibe_hw_plan.py` (off by default)
 
 Labels every hour of Nordpool today + tomorrow (logic in

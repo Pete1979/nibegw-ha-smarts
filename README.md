@@ -31,6 +31,7 @@ flowchart LR
 | **Fan regulation** | Steers fan % so the measured airflow (BS1) hits a target; low / degree-minute / CO₂ boost modes | on |
 | **Frequency regulation** | At high price, caps the compressor's max frequency on an outdoor-temp curve; can block the immersion heater | off |
 | **Hot water** | Auto-luxury on a big draw, hot-water priority | off |
+| **Heating price planner** | Pre-heats (raised indoor target) in the cheap hours right before each price peak and cuts the heat curve during it; overshoot stop follows the raised target | off |
 | **HW price planner** | Holds the hot-water comfort mode at Economy through price peaks, Normal elsewhere, so top-ups move to the cheaper hours around each peak | off |
 | **Solar surplus** | Stores exported PV as heat (hot water to Luxury + a capped space-heat boost), gated by forecast and price, legionella-safe | off |
 | **Dashboards** | Lovelace dashboard (Home + Advanced) and a Grafana dashboard | — |

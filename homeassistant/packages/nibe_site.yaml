@@ -22,8 +22,10 @@ input_number:
 template:
   - sensor:
       # Room temperature used by indoor compensation / guards.
-      # Default = the pump's own BT50 room sensor. Better: a mean of several
-      # room sensors (e.g. a `min_max` sensor with type: mean) — point it here.
+      # Default = the pump's own BT50 room sensor. Better: the MEDIAN of several
+      # room sensors (a `min_max` helper with type: median, or a template). Use the
+      # median, not the mean: one room with a fireplace (30 °C) or a warm upstairs
+      # drags a mean up and triggers the overshoot stop for the whole house.
       - name: Nibe room temp
         unique_id: nibe_room_temp
         unit_of_measurement: "°C"
